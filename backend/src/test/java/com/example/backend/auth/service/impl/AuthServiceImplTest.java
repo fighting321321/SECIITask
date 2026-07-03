@@ -54,9 +54,9 @@ class AuthServiceImplTest {
         req.setPassword("pass123");
         req.setStudentId("201250001");
         req.setRealName("Alice");
+        req.setGender("FEMALE");
 
         when(userRepository.existsByUsername("alice")).thenReturn(false);
-        when(userRepository.existsByStudentId("201250001")).thenReturn(false);
         when(userService.createUser(any(UserCreateDto.class))).thenReturn(new UserDto());
 
         UserDto result = authService.register(req);
@@ -65,7 +65,10 @@ class AuthServiceImplTest {
         ArgumentCaptor<UserCreateDto> captor = ArgumentCaptor.forClass(UserCreateDto.class);
         verify(userService).createUser(captor.capture());
         assertEquals("alice", captor.getValue().getUsername());
-        assertEquals("201250001", captor.getValue().getStudentId());
+        assertNull(captor.getValue().getStudentId());
+        assertNull(captor.getValue().getRealName());
+        assertNull(captor.getValue().getGender());
+        verify(userRepository, never()).existsByStudentId(anyString());
     }
 
     @Test
@@ -82,7 +85,7 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void shouldRejectDuplicateStudentId() {
+    void shouldIgnoreStudentIdDuringRegistration() {
         RegisterRequest req = new RegisterRequest();
         req.setUsername("alice");
         req.setPassword("pass123");
@@ -90,9 +93,14 @@ class AuthServiceImplTest {
         req.setRealName("Alice");
 
         when(userRepository.existsByUsername("alice")).thenReturn(false);
-        when(userRepository.existsByStudentId("201250001")).thenReturn(true);
+        when(userService.createUser(any(UserCreateDto.class))).thenReturn(new UserDto());
 
-        assertThrows(BusinessException.class, () -> authService.register(req));
+        authService.register(req);
+
+        ArgumentCaptor<UserCreateDto> captor = ArgumentCaptor.forClass(UserCreateDto.class);
+        verify(userService).createUser(captor.capture());
+        assertNull(captor.getValue().getStudentId());
+        verify(userRepository, never()).existsByStudentId(anyString());
     }
 
     @Test
