@@ -3,7 +3,7 @@ stages:
   - test
 
 frontend:
-  stage: build
+  stage: test
   image: node:20-alpine
   cache:
     key: node-modules
@@ -13,14 +13,26 @@ frontend:
     - cd frontend
     - npm install
     - npm run build
+    - npm run test:unit:run
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - frontend/dist/
 
 backend:
   stage: test
   image: maven:3.9.9-eclipse-temurin-17
-  cache:
-    key: maven-repo-v2
-    paths:
-      - .m2/repository
   script:
     - cd backend
-    - mvn -B compile -Dmaven.repo.local=../.m2/repository
+    - mvn --version
+    - mvn -B -ntp "-Dtest=JwtTokenProviderTest,LoginRateLimiterTest,PasswordHasherTest,AuthServiceImplTest,FileStorageServiceTest,ContentModerationServiceTest,ActionRateLimitServiceTest,ImageDataUrlValidatorTest,DemandEntityTest,OrderEntityTest,DemandFactoryValidatorsTest,CompositeDemandMatcherTest,DemandStatusListenerTest,OrderStateContextTest,OrderStateStrategiesTest,ReviewServiceImplTest,UserPublicDtoTest,CertificationEntityTest,UserEntityTest,UserServiceImplTest,UserProfileValidatorTest" test
+  artifacts:
+    when: always
+    expire_in: 7 days
+    reports:
+      junit:
+        - backend/target/surefire-reports/TEST-*.xml
+    paths:
+      - backend/target/site/jacoco/
+      - backend/target/surefire-reports/
