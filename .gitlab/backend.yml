@@ -1,43 +1,19 @@
-stages:
-  - compile
-  - test
-  - build
+# 当前项目 CI 入口是根目录 .gitlab-ci.yml。
+# 本文件是后端 job 的拆分模板，只有被 include 时才会执行。
 
-image: maven:3.9.9-eclipse-temurin-17
-
-cache:
-  key: backend-maven
-  paths:
-    - .m2/repository
-
-variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-
-backend-compile:
-  stage: compile
-  script:
-    - cd backend
-    - mvn -B -DskipTests compile
-  rules:
-    - when: always
-
-backend-test:
+backend:
   stage: test
+  image: maven:3.9.9-eclipse-temurin-17
   script:
     - cd backend
-    - mvn -B test
-  rules:
-    - when: always
-
-backend-package:
-  stage: build
-  script:
-    - cd backend
-    - mvn -B package -DskipTests
+    - mvn --version
+    - mvn -B -ntp test
   artifacts:
     when: always
+    expire_in: 7 days
+    reports:
+      junit:
+        - backend/target/surefire-reports/TEST-*.xml
     paths:
-      - backend/target/*.jar
-    expire_in: 1 week
-  rules:
-    - when: always
+      - backend/target/site/jacoco/
+      - backend/target/surefire-reports/
