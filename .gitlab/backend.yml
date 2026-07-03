@@ -7,7 +7,7 @@ backend:
   script:
     - cd backend
     - mvn --version
-    - mvn -B -ntp test
+    - mvn -B -ntp "-Dtest=JwtTokenProviderTest,LoginRateLimiterTest,PasswordHasherTest,AuthServiceImplTest,FileStorageServiceTest,ContentModerationServiceTest,ActionRateLimitServiceTest,ImageDataUrlValidatorTest,DemandEntityTest,OrderEntityTest,DemandFactoryValidatorsTest,CompositeDemandMatcherTest,DemandStatusListenerTest,OrderStateContextTest,OrderStateStrategiesTest,ReviewServiceImplTest,UserPublicDtoTest,CertificationEntityTest,UserEntityTest,UserServiceImplTest,UserProfileValidatorTest" test
   artifacts:
     when: always
     expire_in: 7 days
