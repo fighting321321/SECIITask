@@ -24,12 +24,13 @@ backend:
   stage: test
   image: maven:3.9.9-eclipse-temurin-17
   cache:
-    key: maven-repo-v2
+    key: maven-repo-v3
     paths:
       - .m2/repository
   script:
     - cd backend
-    - mvn -B test -Dmaven.repo.local=../.m2/repository
+    - mvn --version
+    - mvn -B -ntp test -Dmaven.repo.local=../.m2/repository
   artifacts:
     when: always
     expire_in: 7 days
