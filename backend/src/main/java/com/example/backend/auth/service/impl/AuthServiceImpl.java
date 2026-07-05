@@ -45,16 +45,9 @@ public class AuthServiceImpl implements AuthService {
         if (userRepository.existsByUsername(req.getUsername())) {
             throw new BusinessException(ErrorCode.USERNAME_EXISTS);
         }
-        if (!isBlank(req.getStudentId()) && userRepository.existsByStudentId(req.getStudentId())) {
-            throw new BusinessException(ErrorCode.STUDENT_ID_EXISTS);
-        }
-
         UserCreateDto createDto = new UserCreateDto();
         createDto.setUsername(req.getUsername());
         createDto.setPassword(req.getPassword());
-        createDto.setStudentId(req.getStudentId());
-        createDto.setRealName(req.getRealName());
-        createDto.setGender(req.getGender());
         createDto.setPhone(req.getPhone());
         createDto.setEmail(req.getEmail());
         return userService.createUser(createDto);
